@@ -32,7 +32,7 @@ test('zero priority overrides every chart mode without erasing it', () => {
   const code = html.slice(html.indexOf('const chartModes ='), html.indexOf("for (const chart of ['flow', 'speed', 'distance'])"));
   const context = vm.createContext({state: {alpha: 0}});
   vm.runInContext(code, context);
-  for (const mode of ['total', 'classes', 'all']) {
+  for (const mode of ['total', 'classes']) {
     for (const chart of ['flow', 'speed', 'distance']) {
       vm.runInContext(`chartModes.${chart} = '${mode}'`, context);
       const keys = vm.runInContext(`visibleSeries('${chart}').map(s => s.key).join(',')`, context);
@@ -40,7 +40,13 @@ test('zero priority overrides every chart mode without erasing it', () => {
     }
   }
   context.state.alpha = .3;
-  assert.equal(vm.runInContext("visibleSeries('flow').length", context), 3);
+  assert.equal(vm.runInContext("visibleSeries('flow').map(s => s.key).join(',')", context), 'gs,gp');
+  vm.runInContext("chartModes.flow = 'total'", context);
+  assert.equal(vm.runInContext("visibleSeries('flow').map(s => s.key).join(',')", context), 'g,gproj');
+  assert.equal(vm.runInContext("visibleSeries('flow')[1].dashed", context), true);
+  assert.equal(vm.runInContext("modeOrder.join(',')", context), 'total,classes');
+  assert.match(html, /Length versus time/);
+  assert.match(html, /id="gproj-label"/);
   assert.match(html, /button.disabled = standardOnly/);
   assert.match(html, /if \(state.alpha === 0\) return;/);
   assert.match(html, /\.legend > span\[hidden\] \{ display: none; \}/);

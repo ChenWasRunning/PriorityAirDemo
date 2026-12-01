@@ -18,8 +18,9 @@
     .chart-x-label { left: 50px; bottom: 50px; }
     .chart-axis-label { left: 50px; top: 18px; }
     .plot-legend { grid-column: 2; grid-row: 1; align-self: start; margin-top: 12px; display: grid; gap: 3px; font-size: 10px; padding: 2px 0; }
-    .plot-legend > span { display: grid; grid-template-columns: 12px 28px 8px 6ch auto; align-items: center; gap: 3px; white-space: nowrap; }
+    .plot-legend > span { display: grid; grid-template-columns: 12px 40px 8px 6ch auto; align-items: center; gap: 3px; white-space: nowrap; }
     .plot-legend > span::before { content: ''; width: 12px; border-top: 2px solid currentColor; }
+    .plot-legend > span[data-series="gproj"]::before,
     .plot-legend > span[data-series^="U"]::before,
     .plot-legend > span[data-series^="S"]::before { border-top-style: dashed; }
     .plot-legend output { text-align: right; }
@@ -47,8 +48,7 @@
     .chart-mode[data-mode="standard"] .standard,
     .chart-mode[data-mode="total"] .total,
     .chart-mode[data-mode="classes"] .standard,
-    .chart-mode[data-mode="classes"] .priority,
-    .chart-mode[data-mode="all"] i { display: block; }
+    .chart-mode[data-mode="classes"] .priority { display: block; }
     .plot-legend > span[hidden] { display: none; }
     .time-controls { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; }
     #speed { width: 90px; min-width: 32px; }
@@ -109,7 +109,7 @@
     button:hover { filter: brightness(.95); }
     :focus-visible { outline: 3px solid #65acda; outline-offset: 3px; }
     @media (max-width: 400px) {
-      .plot-legend > span { grid-template-columns: 8px 22px 6px 4ch auto; gap: 2px; }
+      .plot-legend > span { grid-template-columns: 8px 40px 6px 4ch auto; gap: 2px; }
       .plot-legend > span::before { width: 8px; }
       main { padding: 18px 16px; }
       h1 { font-size: 15px; line-height: 1; }
@@ -156,12 +156,13 @@
         <div class="chart-block" id="flow-block" data-open="true">
           <div class="chart-toolbar">
             <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="flow-reveal"><img src="assets/icons/eye.svg" alt=""><span>Outflow versus time</span></button>
-            <button class="chart-mode" type="button" data-mode="all" aria-label="Showing all outflow series" title="Show all"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
+            <button class="chart-mode" type="button" data-mode="total" aria-label="Showing total outflow series" title="Show total"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
           </div>
           <div class="chart-reveal" id="flow-reveal">
             <div class="chart-area">
               <div class="plot-legend" aria-label="Outflow legend">
                 <span class="series-total" data-series="g"><math><msub><mi>G</mi><mtext mathvariant="bold">tot</mtext></msub></math><span class="equals">=</span><output id="g-label">0.00</output><span>/s</span></span>
+                <span class="series-total" data-series="gproj"><math><mi>n</mi><mi>U</mi><mo>/</mo><mi>S</mi></math><span class="equals">=</span><output id="gproj-label">0.00</output><span>/s</span></span>
                 <span class="series-standard" data-series="gs"><math><msub><mi>G</mi><mtext mathvariant="bold">st</mtext></msub></math><span class="equals">=</span><output id="gs-label">0.00</output><span>/s</span></span>
                 <span class="series-priority" data-series="gp"><math><msub><mi>G</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="gp-label">0.00</output><span>/s</span></span>
               </div>
@@ -174,7 +175,7 @@
         <div class="chart-block" id="speed-block" data-open="true">
           <div class="chart-toolbar">
             <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="speed-reveal"><img src="assets/icons/eye.svg" alt=""><span>Speed versus time</span></button>
-            <button class="chart-mode" type="button" data-mode="all" aria-label="Showing all speed series" title="Show all"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
+            <button class="chart-mode" type="button" data-mode="total" aria-label="Showing total speed series" title="Show total"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
           </div>
           <div class="chart-reveal" id="speed-reveal">
             <div class="chart-area">
@@ -194,8 +195,8 @@
         </div>
         <div class="chart-block" id="distance-block" data-open="true">
           <div class="chart-toolbar">
-            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="distance-reveal"><img src="assets/icons/eye.svg" alt=""><span>Distance versus time</span></button>
-            <button class="chart-mode" type="button" data-mode="all" aria-label="Showing all distance series" title="Show all"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
+            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="distance-reveal"><img src="assets/icons/eye.svg" alt=""><span>Length versus time</span></button>
+            <button class="chart-mode" type="button" data-mode="total" aria-label="Showing total length series" title="Show total"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
           </div>
           <div class="chart-reveal" id="distance-reveal">
             <div class="chart-area">
@@ -477,11 +478,11 @@
     const flowChart = document.querySelector('#flow-chart');
     const speedChart = document.querySelector('#speed-chart');
     const distanceChart = document.querySelector('#distance-chart');
-    const chartModes = { flow: 'all', speed: 'all', distance: 'all' };
-    const modeOrder = ['total', 'classes', 'all'];
+    const chartModes = { flow: 'total', speed: 'total', distance: 'total' };
+    const modeOrder = ['total', 'classes'];
     const chartSeries = {
       flow: {
-        total: [{ key: 'g', color: '#007f76' }],
+        total: [{ key: 'g', color: '#007f76' }, { key: 'gproj', color: '#007f76', dashed: true }],
         classes: [{ key: 'gs', color: '#2478d4' }, { key: 'gp', color: '#d93644' }]
       },
       speed: {
@@ -501,8 +502,6 @@
     };
     const visibleSeries = chart => state.alpha === 0
       ? chartSeries[chart].classes.filter(series => series.key.endsWith('s'))
-      : chartModes[chart] === 'all'
-      ? [...chartSeries[chart].total, ...chartSeries[chart].classes]
       : chartSeries[chart][chartModes[chart]];
 
     for (const chart of ['flow', 'speed', 'distance']) {
@@ -521,7 +520,7 @@
         const next = modeOrder[(modeOrder.indexOf(chartModes[chart]) + 1) % modeOrder.length];
         chartModes[chart] = next;
         modeButton.dataset.mode = next;
-        const label = next === 'total' ? 'total only' : next === 'classes' ? 'standard and prioritized' : 'all';
+        const label = next === 'total' ? 'total only' : 'standard and prioritized';
         modeButton.setAttribute('aria-label', `Showing ${label} ${chart} series`);
         modeButton.title = `Show ${label}`;
         drawFlow();
@@ -545,11 +544,12 @@
           math.dataset.standardOnly = String(standardOnly);
         }
       });
-      const gValues = { g: simulation.flowLabels.g, gs: simulation.classFlowLabels.gs, gp: simulation.classFlowLabels.gp };
-      for (const key of ['g', 'gs', 'gp']) {
+      const gValues = { g: simulation.flowLabels.g, gproj: simulation.estimateLabels.gproj, gs: simulation.classFlowLabels.gs, gp: simulation.classFlowLabels.gp };
+      for (const key of ['g', 'gproj', 'gs', 'gp']) {
         document.querySelector(`#${key}-label`).textContent = gValues[key].toFixed(2);
       }
-      const flowPoints = simulation.flowHistory.map((point, i) => ({ ...point, ...simulation.classFlowHistory[i] }));
+      const estimatesByTime = new Map(simulation.estimateHistory.map(point => [point.time, point.gproj]));
+      const flowPoints = simulation.flowHistory.map((point, i) => ({ ...point, ...simulation.classFlowHistory[i], gproj: estimatesByTime.get(point.time) }));
       const flowSeries = visibleSeries('flow');
       const speedSeries = visibleSeries('speed');
       const distanceSeries = visibleSeries('distance');
