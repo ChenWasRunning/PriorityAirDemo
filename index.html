@@ -12,6 +12,7 @@
     .meta, .legend, .controls { max-width: 612px; }
     .airspace-layout { display: grid; grid-template-columns: minmax(0, 612px) minmax(260px, 1fr); gap: 28px; align-items: start; }
     .chart { min-width: 0; }
+    .disclaimer { margin: 18px 0 0 28px; color: #596767; font-size: 11px; line-height: 1.5; }
     .chart-area { position: relative; }
     .chart-x-label, .chart-axis-label { position: absolute; font-size: 11px; color: #596767; background: #f5f7f7; padding: 2px 4px; pointer-events: none; }
     .chart-x-label { left: 50px; bottom: 50px; }
@@ -239,6 +240,9 @@
         </div>
       </div>
     </section>
+    <footer class="airspace-layout">
+      <p class="disclaimer"><strong>For research and educational demonstration purposes only.</strong> This simulator uses simplified models and is not intended for operational planning or safety-critical decisions. Code developed with assistance from OpenAI Codex; errors may remain.</p>
+    </footer>
   </main>
   <script src="simulation.js?v=priority-arrival-order-1"></script>
   <script>
