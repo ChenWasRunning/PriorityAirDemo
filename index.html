@@ -27,22 +27,23 @@
     .series-total { color: #007f76; }
     .series-standard { color: #2478d4; }
     .series-priority { color: #d93644; }
-    #flow-chart, #speed-chart, #distance-chart { aspect-ratio: auto; height: 220px; border: 0; background: transparent; }
+    #flow-chart, #speed-chart, #distance-chart { aspect-ratio: auto; height: 165px; border: 0; background: transparent; }
     .series-ground { color: #000; }
     .series-conventional { color: #8c52b3; }
     .accumulation-panel { margin-top: 12px; }
-    .chart-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; margin-bottom: 5px; }
+    .chart-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; margin-bottom: 4px; }
     .chart-toolbar button { height: 34px; }
     .chart-toolbar .chart-toggle { width: 100%; justify-content: flex-start; gap: 8px; padding: 0 12px; }
     .chart-toolbar .chart-mode { width: 34px; padding: 0; }
-    .chart-reveal { max-height: 240px; opacity: 1; transform: translateY(0); overflow: hidden; transition: max-height 360ms ease, opacity 240ms ease, transform 360ms ease; }
+    .chart-reveal { max-height: 180px; opacity: 1; transform: translateY(0); overflow: hidden; transition: max-height 360ms ease, opacity 240ms ease, transform 360ms ease; }
     .chart-block[data-open="false"] .chart-reveal { max-height: 0; opacity: 0; transform: translateY(-10px); }
-    .chart-block + .chart-block { margin-top: 12px; }
+    .chart-block + .chart-block { margin-top: 9px; }
     .series-mode-icon { display: grid; gap: 3px; width: 18px; }
     .series-mode-icon i { display: none; width: 18px; border-top: 2px solid; }
     .series-mode-icon .total { color: #007f76; }
     .series-mode-icon .standard { color: #2478d4; }
     .series-mode-icon .priority { color: #d93644; }
+    .chart-mode[data-mode="standard"] .standard,
     .chart-mode[data-mode="total"] .total,
     .chart-mode[data-mode="classes"] .standard,
     .chart-mode[data-mode="classes"] .priority,
@@ -75,6 +76,7 @@
     .legend { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 10px; font-size: 12px; }
     .legend output { color: #596767; }
     .legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+    .legend > span[hidden] { display: none; }
     .legend i { width: 8px; height: 8px; border-radius: 50%; background: #d93644; }
     .legend .standard { background: #2478d4; }
     .legend math { font-size: inherit; }
@@ -136,10 +138,10 @@
         </a>
       </div>
     </header>
-    <div class="meta"><div class="airspace-meta"><div class="time-controls"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="100" step="1" value="1"><output id="speed-value">1×</output></div><div class="status-time"><span id="status" class="status" data-running="false" role="status">Ready</span><output id="clock" aria-label="Simulation time">t = 00:00</output></div></div>
+    <div class="meta"><div class="airspace-meta"><div class="time-controls"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="100" step="1" value="10"><output id="speed-value">10×</output></div><div class="status-time"><span id="status" class="status" data-running="false" role="status">Ready</span><output id="clock" aria-label="Simulation time">t = 00:00</output></div></div>
     </div>
     <div class="legend" aria-label="Drone classes">
-      <span><i></i>Prioritized - Acc. = <output id="snapshot-np">0</output> (&alpha; = <output id="snapshot-alpha">0.0</output>%)</span>
+      <span id="priority-snapshot-legend" hidden><i></i>Prioritized - Acc. = <output id="snapshot-np">0</output> (<math><msubsup><mi>α</mi><mtext>pr</mtext><mi>n</mi></msubsup></math> = <output id="snapshot-alpha">0.0</output>%)</span>
       <span><i class="standard"></i>Standard - Acc. = <output id="snapshot-ns">0</output></span>
     </div>
     <div class="airspace-layout">
@@ -212,20 +214,20 @@
     </div>
     <section class="controls" aria-label="Simulation controls">
       <div class="control">
-        <label for="q-range">Total inflow rate (default: 3.6) <math><msub><mi>q</mi><mtext mathvariant="bold">tot</mtext></msub></math> <span class="unit">[a.c/s]</span></label>
+        <label for="q-range">Total inflow rate (default: 1.0) <math><msub><mi>q</mi><mtext mathvariant="bold">tot</mtext></msub></math> <span class="unit">[a.c/s]</span></label>
         <div class="control-row">
-          <input id="q-range" type="range" min="0" max="5" step="0.1" value="3.6">
-          <input id="q-value" type="number" min="0" max="10" step="0.01" value="3.60" aria-label="Total inflow rate in aircraft per second">
+          <input id="q-range" type="range" min="0" max="5" step="0.1" value="1.0">
+          <input id="q-value" type="number" min="0" max="10" step="0.01" value="1.00" aria-label="Total inflow rate in aircraft per second">
         </div>
         <div class="limits" aria-hidden="true"><span>0</span><span>5</span></div>
       </div>
       <div class="control">
-        <div class="alpha-heading"><label for="alpha-range">Inflow priority ratio (default: 0.3) <math><msub><mi>η</mi><mi>f</mi></msub></math></label>
-        <div class="equation"><math aria-label="q pr equals eta f times q tot"><msub><mi>q</mi><mtext mathvariant="bold">pr</mtext></msub><mo>=</mo><msub><mi>η</mi><mi>f</mi></msub><mo>·</mo><msub><mi>q</mi><mtext mathvariant="bold">tot</mtext></msub></math></div>
+        <div class="alpha-heading"><label for="alpha-range">Inflow priority ratio (default: 0) <math><msubsup><mi>α</mi><mtext>pr</mtext><mi>q</mi></msubsup></math></label>
+        <div class="equation"><math aria-label="q pr equals alpha pr q times q tot"><msub><mi>q</mi><mtext mathvariant="bold">pr</mtext></msub><mo>=</mo><msubsup><mi>α</mi><mtext>pr</mtext><mi>q</mi></msubsup><mo>·</mo><msub><mi>q</mi><mtext mathvariant="bold">tot</mtext></msub></math></div>
         </div>
         <div class="control-row">
-          <input id="alpha-range" type="range" min="0" max="1" step="0.01" value="0.3">
-          <input id="alpha-value" type="number" min="0" max="1" step="0.01" value="0.30" aria-label="Inflow priority ratio eta">
+          <input id="alpha-range" type="range" min="0" max="1" step="0.01" value="0">
+          <input id="alpha-value" type="number" min="0" max="1" step="0.01" value="0.00" aria-label="Inflow priority ratio alpha pr q">
         </div>
         <div class="limits" aria-hidden="true"><span>0</span><span>1</span></div>
       </div>
@@ -240,10 +242,10 @@
   </main>
   <script src="simulation.js?v=priority-arrival-order-1"></script>
   <script>
-    const defaults = Object.freeze({ q: 3.6, alpha: 0.3 });
+    const defaults = Object.freeze({ q: 1.0, alpha: 0, speed: 10 });
     const visibility = { destinations: true, trajectories: true };
     const simulation = new AirSimulation();
-    const state = { ...defaults, speed: 1, running: false, elapsed: 0 };
+    const state = { ...defaults, running: false, elapsed: 0 };
     const clock = document.querySelector('#clock');
     const toggle = document.querySelector('#toggle');
     const status = document.querySelector('#status');
@@ -272,13 +274,15 @@
           state[key] = Math.round(Math.min(Number(number.max), Math.max(0, number.valueAsNumber)) * 100) / 100;
         }
         render();
+        drawFlow();
       };
-      range.addEventListener('input', () => { synchronize(); state[key] = range.valueAsNumber; render(); });
+      range.addEventListener('input', () => { synchronize(); state[key] = range.valueAsNumber; render(); drawFlow(); });
       number.addEventListener('input', () => {
         if (number.validity.valid && Number.isFinite(number.valueAsNumber)) {
           synchronize();
           state[key] = number.valueAsNumber;
           range.value = state[key];
+          drawFlow();
         }
       });
       number.addEventListener('change', commit);
@@ -353,9 +357,9 @@
     });
     document.querySelector('#reset').addEventListener('click', () => {
       pause();
-      Object.assign(state, defaults, { elapsed: 0, speed: 1 });
-      document.querySelector('#speed').value = 1;
-      document.querySelector('#speed-value').textContent = '1×';
+      Object.assign(state, defaults, { elapsed: 0 });
+      document.querySelector('#speed').value = defaults.speed;
+      document.querySelector('#speed-value').textContent = `${defaults.speed}×`;
       simulation.reset();
       lastAccumulationUpdate = -Infinity;
       Object.values(bindings).forEach(render => render());
@@ -489,7 +493,9 @@
         ]
       }
     };
-    const visibleSeries = chart => chartModes[chart] === 'all'
+    const visibleSeries = chart => state.alpha === 0
+      ? chartSeries[chart].classes.filter(series => series.key.endsWith('s'))
+      : chartModes[chart] === 'all'
       ? [...chartSeries[chart].total, ...chartSeries[chart].classes]
       : chartSeries[chart][chartModes[chart]];
 
@@ -505,6 +511,7 @@
         if (open) requestAnimationFrame(drawFlow);
       });
       modeButton.addEventListener('click', () => {
+        if (state.alpha === 0) return;
         const next = modeOrder[(modeOrder.indexOf(chartModes[chart]) + 1) % modeOrder.length];
         chartModes[chart] = next;
         modeButton.dataset.mode = next;
@@ -516,6 +523,22 @@
     }
 
     function drawFlow() {
+      const standardOnly = state.alpha === 0;
+      document.querySelector('#priority-snapshot-legend').hidden = standardOnly;
+      for (const chart of ['flow', 'speed', 'distance']) {
+        const button = document.querySelector(`#${chart}-block .chart-mode`);
+        button.disabled = standardOnly;
+        button.dataset.mode = standardOnly ? 'standard' : chartModes[chart];
+        button.title = standardOnly ? 'Standard only (priority ratio is zero)' : `Show ${chartModes[chart]}`;
+        button.setAttribute('aria-label', button.title);
+      }
+      document.querySelectorAll('.plot-legend .series-standard math').forEach(math => {
+        if (!math.dataset.classLabel) math.dataset.classLabel = math.innerHTML;
+        if (math.dataset.standardOnly !== String(standardOnly)) {
+          math.innerHTML = standardOnly ? `<mi>${math.querySelector('mi').textContent}</mi>` : math.dataset.classLabel;
+          math.dataset.standardOnly = String(standardOnly);
+        }
+      });
       const gValues = { g: simulation.flowLabels.g, gs: simulation.classFlowLabels.gs, gp: simulation.classFlowLabels.gp };
       for (const key of ['g', 'gs', 'gp']) {
         document.querySelector(`#${key}-label`).textContent = gValues[key].toFixed(2);
