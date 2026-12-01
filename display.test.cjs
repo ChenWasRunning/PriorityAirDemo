@@ -36,7 +36,7 @@ test('zero priority overrides every chart mode without erasing it', () => {
     for (const chart of ['flow', 'speed', 'distance']) {
       vm.runInContext(`chartModes.${chart} = '${mode}'`, context);
       const keys = vm.runInContext(`visibleSeries('${chart}').map(s => s.key).join(',')`, context);
-      assert.equal(keys, {flow: 'gs', speed: 'Vs,Us', distance: 'Ls,Ss'}[chart]);
+      assert.equal(keys, {flow: 'gs,gproj', speed: 'Vs,Us', distance: 'Ls,Ss'}[chart]);
     }
   }
   context.state.alpha = .3;

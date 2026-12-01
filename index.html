@@ -501,7 +501,8 @@
       }
     };
     const visibleSeries = chart => state.alpha === 0
-      ? chartSeries[chart].classes.filter(series => series.key.endsWith('s'))
+      ? [...chartSeries[chart].classes.filter(series => series.key.endsWith('s')),
+          ...(chart === 'flow' ? [{ key: 'gproj', color: '#2478d4', dashed: true }] : [])]
       : chartSeries[chart][chartModes[chart]];
 
     for (const chart of ['flow', 'speed', 'distance']) {
@@ -529,6 +530,7 @@
 
     function drawFlow() {
       const standardOnly = state.alpha === 0;
+      document.querySelector('[data-series="gproj"]').style.color = standardOnly ? '#2478d4' : '#007f76';
       document.querySelector('#priority-snapshot-legend').hidden = standardOnly;
       for (const chart of ['flow', 'speed', 'distance']) {
         const button = document.querySelector(`#${chart}-block .chart-mode`);
