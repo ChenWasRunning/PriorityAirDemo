@@ -566,6 +566,14 @@
       }
       drawTimePlot(distanceChart, simulation.estimateHistory, 'd', distanceSeries);
     }
+    function readableAxis(minimum, maximum, quantity) {
+      const unit = quantity === 'g' ? 0.1 : quantity === 'd' ? 10 : 1;
+      const step = Math.max(1, Math.ceil((maximum - minimum) / (4 * unit) - 1e-10)) * unit;
+      const first = Math.floor(minimum / step + 1e-10);
+      const last = Math.max(first + 1, Math.ceil(maximum / step - 1e-10));
+      const ticks = Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toFixed(10)));
+      return { minimum: ticks[0], maximum: ticks[ticks.length - 1], ticks };
+    }
     function drawTimePlot(target, points, quantity, series) {
       const keys = series.map(item => item.key);
       const width = target.clientWidth, height = target.clientHeight;
@@ -580,16 +588,16 @@
       const left = 48, right = width - 12, top = 12, bottom = height - 44;
       // Reserve enough vertical headroom for all three in-plot legend rows.
       const values = points.flatMap(p => keys.map(key => p[key])).filter(Number.isFinite);
-      const maximum = Math.max(quantity === 'g' ? 0.1 : 1, ...values) * (keys.length > 3 ? 2.2 : 1.6);
-      const minimum = Math.min(0, ...values) * 1.1;
+      const upper = Math.max(quantity === 'g' ? 0.1 : 1, ...values) * (keys.length > 3 ? 2.2 : 1.6);
+      const lower = Math.min(0, ...values) * 1.1;
+      const { minimum, maximum, ticks } = readableAxis(lower, upper, quantity);
       const x = t => left + (t - start) / (end - start) * (right - left);
       const y = (v, max) => bottom - (v - minimum) / (max - minimum) * (bottom - top);
       ctx.font = '11px system-ui'; ctx.lineWidth = 1;
-      for (let i = 0; i <= 4; i++) {
-        const tick = minimum + (maximum - minimum) * i / 4;
+      for (const tick of ticks) {
         const py = y(tick, maximum);
         ctx.strokeStyle = '#dbe2e1'; ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
-        ctx.fillStyle = '#596767'; ctx.textAlign = 'right'; ctx.fillText(tick.toFixed(quantity === 'g' ? 2 : 1), left - 6, py + 4);
+        ctx.fillStyle = '#596767'; ctx.textAlign = 'right'; ctx.fillText(tick.toFixed(quantity === 'g' ? 1 : 0), left - 6, py + 4);
       }
       ctx.fillStyle = '#596767'; ctx.textAlign = 'center';
       for (let t = Math.ceil(start / 120) * 120; t <= end; t += 120) ctx.fillText(String(t / 60), x(t), bottom + 18);

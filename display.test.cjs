@@ -4,6 +4,20 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync(`${__dirname}/index.html`, 'utf8');
 
+test('readable axes enclose data and use quantity-specific tick multiples', () => {
+  const source = html.slice(html.indexOf('function readableAxis('), html.indexOf('function drawTimePlot('));
+  const axis = vm.runInNewContext(`${source}; readableAxis`);
+  for (const [quantity, unit] of [['g', .1], ['v', 1], ['d', 10]]) {
+    for (const [lo, hi] of [[0, .16], [0, 1.12], [-3.3, 24.7], [0, 763]]) {
+      const result = axis(lo, hi, quantity);
+      assert.ok(result.minimum <= lo && result.maximum >= hi);
+      assert.ok(result.ticks.length >= 2 && result.ticks.length <= 6);
+      for (const value of result.ticks) assert.ok(Math.abs(value / unit - Math.round(value / unit)) < 1e-8);
+    }
+  }
+  assert.equal(axis(0, 1.12, 'g').ticks.join(','), '0,0.3,0.6,0.9,1.2');
+});
+
 test('inline application script parses and defaults match reset', () => {
   const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
   new vm.Script(script);
