@@ -47,6 +47,8 @@ test('zero priority overrides every chart mode without erasing it', () => {
   assert.equal(vm.runInContext("modeOrder.join(',')", context), 'total,classes');
   assert.match(html, /Length versus time/);
   assert.match(html, /id="gproj-label"/);
+  assert.ok(html.indexOf('data-series="g"') < html.indexOf('data-series="gproj"'));
+  assert.ok(html.indexOf('data-series="gs"') < html.indexOf('data-series="gproj"'));
   assert.match(html, /button.disabled = standardOnly/);
   assert.match(html, /if \(state.alpha === 0\) return;/);
   assert.match(html, /\.legend > span\[hidden\] \{ display: none; \}/);
