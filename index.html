@@ -14,9 +14,8 @@
     .chart { min-width: 0; }
     .disclaimer { margin: 18px 0 0 28px; color: #596767; font-size: 11px; line-height: 1.5; }
     .chart-area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 6px; }
-    .chart-x-label, .chart-axis-label { position: absolute; font-size: 11px; color: #596767; background: #f5f7f7; padding: 2px 4px; pointer-events: none; }
+    .chart-x-label { position: absolute; font-size: 11px; color: #596767; background: #f5f7f7; padding: 2px 4px; pointer-events: none; }
     .chart-x-label { left: 50px; bottom: 50px; }
-    .chart-axis-label { left: 50px; top: 18px; }
     .plot-legend { grid-column: 2; grid-row: 1; align-self: start; margin-top: 12px; display: grid; gap: 3px; font-size: 10px; padding: 2px 0; }
     .plot-legend > span { display: grid; grid-template-columns: 12px 40px 8px 6ch auto; align-items: center; gap: 3px; white-space: nowrap; }
     .plot-legend > span::before { content: ''; width: 12px; border-top: 2px solid currentColor; }
@@ -25,7 +24,7 @@
     .plot-legend > span[data-series^="S"]::before { border-top-style: dashed; }
     .plot-legend output { text-align: right; }
     .plot-legend .equals { text-align: center; }
-    .plot-legend math, .chart-axis-label math { font-size: 12px; }
+    .plot-legend math { font-size: 12px; }
     .series-total { color: #007f76; }
     .series-standard { color: #2478d4; }
     .series-priority { color: #d93644; }
@@ -166,7 +165,6 @@
                 <span class="series-priority" data-series="gp"><math><msub><mi>G</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="gp-label">0.00</output><span>/s</span></span>
                 <span class="series-total" data-series="gproj"><math><mi>n</mi><mi>U</mi><mo>/</mo><mi>S</mi></math><span class="equals">=</span><output id="gproj-label">0.00</output><span>/s</span></span>
               </div>
-              <span class="chart-axis-label">Outflow <math><mi>G</mi></math></span>
               <span class="chart-x-label">Time [min]</span>
               <canvas id="flow-chart" aria-label="Five-minute average total, standard, and prioritized outflow versus time"></canvas>
             </div>
@@ -174,7 +172,7 @@
         </div>
         <div class="chart-block" id="speed-block" data-open="true">
           <div class="chart-toolbar">
-            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="speed-reveal"><img src="assets/icons/eye.svg" alt=""><span>Speed versus time</span></button>
+            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="speed-reveal"><img src="assets/icons/eye.svg" alt=""><span>Mean speed versus time</span></button>
             <button class="chart-mode" type="button" data-mode="total" aria-label="Showing total speed series" title="Show total"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
           </div>
           <div class="chart-reveal" id="speed-reveal">
@@ -187,7 +185,6 @@
                 <span class="series-priority" data-series="Vp"><math><msub><mi>V</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="vp-label">0.0</output><span>m/s</span></span>
                 <span class="series-priority" data-series="Up"><math><msub><mi>U</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="up-label">0.0</output><span>m/s</span></span>
               </div>
-              <span class="chart-axis-label">Space-mean speed</span>
               <span class="chart-x-label">Time [min]</span>
               <canvas id="speed-chart" aria-label="Five-minute space-mean true and projected speeds versus time"></canvas>
             </div>
@@ -195,7 +192,7 @@
         </div>
         <div class="chart-block" id="distance-block" data-open="true">
           <div class="chart-toolbar">
-            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="distance-reveal"><img src="assets/icons/eye.svg" alt=""><span>Length versus time</span></button>
+            <button class="chart-toggle" type="button" aria-expanded="true" aria-controls="distance-reveal"><img src="assets/icons/eye.svg" alt=""><span>Mean length versus time</span></button>
             <button class="chart-mode" type="button" data-mode="total" aria-label="Showing total length series" title="Show total"><span class="series-mode-icon"><i class="total"></i><i class="standard"></i><i class="priority"></i></span></button>
           </div>
           <div class="chart-reveal" id="distance-reveal">
@@ -208,7 +205,6 @@
                 <span class="series-priority" data-series="Lp"><math><msub><mi>L</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="lp-label">--</output><span>m</span></span>
                 <span class="series-priority" data-series="Sp"><math><msub><mi>S</mi><mtext mathvariant="bold">pr</mtext></msub></math><span class="equals">=</span><output id="sp-label">--</output><span>m</span></span>
               </div>
-              <span class="chart-axis-label">Mean trip length</span>
               <span class="chart-x-label">Time [min]</span>
               <canvas id="distance-chart" aria-label="Five-minute mean realized and OD trip distances versus time"></canvas>
             </div>

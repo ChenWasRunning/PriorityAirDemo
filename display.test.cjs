@@ -45,7 +45,9 @@ test('zero priority overrides every chart mode without erasing it', () => {
   assert.equal(vm.runInContext("visibleSeries('flow').map(s => s.key).join(',')", context), 'g,gproj');
   assert.equal(vm.runInContext("visibleSeries('flow')[1].dashed", context), true);
   assert.equal(vm.runInContext("modeOrder.join(',')", context), 'total,classes');
-  assert.match(html, /Length versus time/);
+  assert.match(html, /Mean length versus time/);
+  assert.match(html, /Mean speed versus time/);
+  assert.doesNotMatch(html, /chart-axis-label/);
   assert.match(html, /id="gproj-label"/);
   const legend = html.slice(html.indexOf('aria-label="Outflow legend"'), html.indexOf('id="speed-block"'));
   assert.ok(legend.indexOf('data-series="g"') < legend.indexOf('data-series="gproj"'));
