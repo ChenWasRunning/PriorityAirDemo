@@ -8,16 +8,16 @@
     :root { font-family: system-ui, sans-serif; color: #243334; background: #f5f7f7; font-size: 14px; }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { width: min(100%, 1000px); margin: 0 auto; padding: 24px 24px 32px; }
+    main { width: min(100%, 1160px); margin: 0 auto; padding: 24px 24px 32px; }
     .meta, .legend, .controls { max-width: 612px; }
-    .airspace-layout { display: grid; grid-template-columns: minmax(0, 612px) minmax(260px, 1fr); gap: 28px; align-items: start; }
+    .airspace-layout { display: grid; grid-template-columns: minmax(0, 612px) minmax(400px, 1fr); gap: 28px; align-items: start; }
     .chart { min-width: 0; }
     .disclaimer { margin: 18px 0 0 28px; color: #596767; font-size: 11px; line-height: 1.5; }
-    .chart-area { position: relative; }
+    .chart-area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 6px; }
     .chart-x-label, .chart-axis-label { position: absolute; font-size: 11px; color: #596767; background: #f5f7f7; padding: 2px 4px; pointer-events: none; }
     .chart-x-label { left: 50px; bottom: 50px; }
     .chart-axis-label { left: 50px; top: 18px; }
-    .plot-legend { position: absolute; right: 20px; top: 38px; display: grid; gap: 3px; font-size: 10px; background: #f5f7f7; padding: 2px 4px; }
+    .plot-legend { grid-column: 2; grid-row: 1; align-self: start; margin-top: 12px; display: grid; gap: 3px; font-size: 10px; padding: 2px 0; }
     .plot-legend > span { display: grid; grid-template-columns: 12px 28px 8px 6ch auto; align-items: center; gap: 3px; white-space: nowrap; }
     .plot-legend > span::before { content: ''; width: 12px; border-top: 2px solid currentColor; }
     .plot-legend > span[data-series^="U"]::before,
@@ -28,7 +28,7 @@
     .series-total { color: #007f76; }
     .series-standard { color: #2478d4; }
     .series-priority { color: #d93644; }
-    #flow-chart, #speed-chart, #distance-chart { aspect-ratio: auto; height: 165px; border: 0; background: transparent; }
+    #flow-chart, #speed-chart, #distance-chart { grid-column: 1; grid-row: 1; min-width: 0; aspect-ratio: auto; height: 165px; border: 0; background: transparent; }
     .series-ground { color: #000; }
     .series-conventional { color: #8c52b3; }
     .accumulation-panel { margin-top: 12px; }
@@ -55,7 +55,7 @@
     #speed-value { min-width: 28px; }
     .status-time { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     #clock { white-space: nowrap; text-align: right; }
-    @media (max-width: 850px) {
+    @media (max-width: 1000px) {
       main { max-width: 660px; }
       .airspace-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     }
@@ -109,6 +109,8 @@
     button:hover { filter: brightness(.95); }
     :focus-visible { outline: 3px solid #65acda; outline-offset: 3px; }
     @media (max-width: 400px) {
+      .plot-legend > span { grid-template-columns: 8px 22px 6px 4ch auto; gap: 2px; }
+      .plot-legend > span::before { width: 8px; }
       main { padding: 18px 16px; }
       h1 { font-size: 15px; line-height: 1; }
       .byline { font-size: 7px; line-height: 1; }
@@ -586,9 +588,9 @@
       ctx.clearRect(0, 0, width, height);
       const { start, end } = simulation.completionSummary();
       const left = 48, right = width - 12, top = 12, bottom = height - 44;
-      // Reserve enough vertical headroom for all three in-plot legend rows.
+      // Legends live outside the canvas; retain modest headroom above curves.
       const values = points.flatMap(p => keys.map(key => p[key])).filter(Number.isFinite);
-      const upper = Math.max(quantity === 'g' ? 0.1 : 1, ...values) * (keys.length > 3 ? 2.2 : 1.6);
+      const upper = Math.max(quantity === 'g' ? 0.1 : 1, ...values) * 1.25;
       const lower = Math.min(0, ...values) * 1.1;
       const { minimum, maximum, ticks } = readableAxis(lower, upper, quantity);
       const x = t => left + (t - start) / (end - start) * (right - left);
